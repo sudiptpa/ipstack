@@ -39,6 +39,16 @@ final class IpstackResultMapperTest extends TestCase
         $this->assertNull($result->security->isTor);
     }
 
+    public function testSignedStringNumbersAreKept(): void
+    {
+        $result = (new IpstackResultMapper())->map([
+            'ip' => '8.8.8.8',
+            'time_zone' => ['id' => 'America/New_York', 'gmt_offset' => '-18000'],
+        ]);
+
+        $this->assertSame(-18000, $result->timeZone?->gmtOffset);
+    }
+
     public function testNonNumericAsnBecomesNull(): void
     {
         $result = (new IpstackResultMapper())->map([

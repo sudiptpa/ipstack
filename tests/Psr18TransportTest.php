@@ -111,6 +111,29 @@ final class Psr18TransportTest extends TestCase
         $transport->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'KEY']);
     }
 
+    public function testStackTraceDoesNotHoldTheAccessKey(): void
+    {
+        ini_set('zend.exception_ignore_args', '0');
+
+        $request = $this->createMock(RequestInterface::class);
+        $requests = $this->createMock(RequestFactoryInterface::class);
+        $http = $this->createMock(ClientInterface::class);
+
+        $requests->method('createRequest')->willReturn($request);
+        $http->method('sendRequest')->willThrowException(new \RuntimeException('network down'));
+
+        $transport = new Psr18Transport($http, $requests);
+
+        try {
+            $transport->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'SECRET-KEY-123']);
+            $this->fail('Expected TransportException');
+        } catch (TransportException $e) {
+            $frames = array_filter($e->getTrace(), static fn (array $f): bool => $f['function'] === 'get');
+            $this->assertNotEmpty($frames);
+            $this->assertStringNotContainsString('SECRET-KEY-123', print_r($frames, true));
+        }
+    }
+
     public function testGetRedactsAccessKeyFromClientErrorMessage(): void
     {
         $request = $this->createMock(RequestInterface::class);

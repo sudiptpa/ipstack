@@ -43,6 +43,10 @@ final class Options
 
     private function with(string $key, string|int $value): self
     {
+        if ($value === '') {
+            return $this;
+        }
+
         return new self([...$this->query, $key => $value]);
     }
 }

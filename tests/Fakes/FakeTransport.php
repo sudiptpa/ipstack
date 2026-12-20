@@ -18,7 +18,7 @@ final class FakeTransport implements TransportInterface
      * @param array<string,string|int> $query
      * @return array<mixed>
      */
-    public function get(string $url, array $query): array
+    public function get(string $url, #[\SensitiveParameter] array $query): array
     {
         $this->calls[] = ['url' => $url, 'query' => $query];
 

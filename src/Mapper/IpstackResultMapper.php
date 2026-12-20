@@ -65,7 +65,7 @@ final class IpstackResultMapper
         if (is_array($data['connection'] ?? null)) {
             $c = $data['connection'];
             $connection = new Connection(
-                asn: self::int($c['asn'] ?? null),
+                asn: self::asn($c['asn'] ?? null),
                 isp: self::string($c['isp'] ?? null),
                 sld: self::string($c['sld'] ?? null),
                 tld: self::string($c['tld'] ?? null),
@@ -202,11 +202,20 @@ final class IpstackResultMapper
             return $value;
         }
 
-        if (is_string($value) && preg_match('/^(?:AS)?(\d+)$/i', trim($value), $m) === 1) {
-            return (int) $m[1];
+        if (is_string($value) && preg_match('/^-?\d+$/', trim($value)) === 1) {
+            return (int) $value;
         }
 
         return null;
+    }
+
+    private static function asn(mixed $value): ?int
+    {
+        if (is_string($value) && preg_match('/^AS(\d+)$/i', trim($value), $m) === 1) {
+            return (int) $m[1];
+        }
+
+        return self::int($value);
     }
 
     private static function float(mixed $value): ?float

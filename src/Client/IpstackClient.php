@@ -29,6 +29,7 @@ final class IpstackClient
 
     public function lookup(string $ip, ?Options $options = null): IpstackResult
     {
+        $ip = trim($ip);
         $this->assertIp($ip);
 
         $data = $this->transport->get(
@@ -62,6 +63,8 @@ final class IpstackClient
             throw new TooManyIpsException(null, 'Bulk lookup supports up to 50 IPs per request.');
         }
 
+        $ips = array_map('trim', $ips);
+
         foreach ($ips as $ip) {
             $this->assertIp($ip);
         }
@@ -82,7 +85,7 @@ final class IpstackClient
         $out = [];
         foreach ($data as $row) {
             if (!is_array($row)) {
-                continue;
+                throw new InvalidResponseException('Bulk response contains a row that is not an object.');
             }
 
             /** @var array<string,mixed> $rowAssoc */

@@ -20,9 +20,9 @@ final class Psr18Transport implements TransportInterface
      * @param array<string,string|int> $query
      * @return array<mixed>
      */
-    public function get(string $url, array $query): array
+    public function get(string $url, #[\SensitiveParameter] array $query): array
     {
-        $full = $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($query);
+        $full = $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
         $req = $this->requests->createRequest('GET', $full);
 
         try {

@@ -6,6 +6,7 @@
 
 - `Options` is now immutable. Each method (`fields()`, `language()`, `security()`, `hostname()`) returns a new instance, so use the returned value.
 - `Security::$hostingFacility` is now `?bool` (it was `?string`), matching the API.
+- `IpstackResult` has new constructor parameters (`hostname`, `continent`, `timeZone`, `currency`) before the last one. Use named arguments when you build it yourself.
 - `ApiErrorException` takes an optional third argument, the API error `type`, available as `$e->apiType`.
 - Minimum `psr/http-message` is `^1.1 || ^2.0`.
 
@@ -22,7 +23,12 @@
 
 ### Fixed
 
-- The API access key is removed from transport exception messages.
+- The API access key is removed from transport exception messages and is hidden from stack trace arguments (PHP 8.2 and later).
+- Request query strings always use `&` and RFC 3986 encoding, whatever `arg_separator.output` is set to.
+- Spaces around an IP are trimmed before the request.
+- A negative number sent as a string, such as `gmt_offset`, is mapped correctly. The `AS` prefix is accepted for `asn` only.
+- A bulk response that contains a row that is not an object throws `InvalidResponseException` instead of dropping the row.
+- Empty option values, such as `fields([])`, are left out of the request.
 - API error bodies sent with HTTP 4xx/5xx now become typed exceptions instead of a generic status error.
 - A `success: false` response without an error body now throws.
 - The mapper no longer fails on unexpected scalar types (for example an integer `zip`, an `"AS15169"` style `asn`, or a string boolean).

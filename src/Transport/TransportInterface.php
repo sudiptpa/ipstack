@@ -10,5 +10,5 @@ interface TransportInterface
      * @param array<string,string|int> $query
      * @return array<mixed>
      */
-    public function get(string $url, array $query): array;
+    public function get(string $url, #[\SensitiveParameter] array $query): array;
 }

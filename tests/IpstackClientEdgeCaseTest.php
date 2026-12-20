@@ -71,7 +71,7 @@ final class IpstackClientEdgeCaseTest extends TestCase
         $client->lookupBulk($ips);
     }
 
-    public function testLookupBulkSkipsNonArrayRowsAndMapsArrayRows(): void
+    public function testLookupBulkRejectsNonArrayRows(): void
     {
         $client = new IpstackClient(
             new Config('KEY'),
@@ -90,11 +90,9 @@ final class IpstackClientEdgeCaseTest extends TestCase
             new IpstackResultMapper()
         );
 
-        $results = $client->lookupBulk(['8.8.8.8', '1.1.1.1']);
+        $this->expectException(\Ipstack\Exception\InvalidResponseException::class);
 
-        $this->assertCount(2, $results);
-        $this->assertSame('8.8.8.8', $results->all()[0]->ip);
-        $this->assertSame('1.1.1.1', $results->all()[1]->ip);
+        $client->lookupBulk(['8.8.8.8', '1.1.1.1']);
     }
 
     /**
@@ -115,6 +113,21 @@ final class IpstackClientEdgeCaseTest extends TestCase
         $this->expectException($class);
 
         $client->lookupBulk(['8.8.8.8']);
+    }
+
+    public function testLookupTrimsSurroundingSpaces(): void
+    {
+        $transport = new FakeTransport(['ip' => '8.8.8.8']);
+        $client = new IpstackClient(
+            new Config('KEY'),
+            new Endpoint('https://api.ipstack.com'),
+            $transport,
+            new IpstackResultMapper()
+        );
+
+        $client->lookup(' 8.8.8.8 ');
+
+        $this->assertSame('https://api.ipstack.com/8.8.8.8', $transport->calls[0]['url'] ?? null);
     }
 
     /**
