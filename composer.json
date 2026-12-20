@@ -1,11 +1,16 @@
 {
    "name": "sudiptpa/ipstack",
    "type": "library",
-   "description": "A simple package for IP to Location implementation with PHP.",
+   "description": "Modern PSR-18 PHP client for the ipstack IP geolocation API, with typed results and typed exceptions.",
    "keywords": [
-      "geoip",
       "ipstack",
-      "ip to location"
+      "geoip",
+      "ip geolocation",
+      "ip to location",
+      "ip lookup",
+      "psr-18",
+      "laravel",
+      "symfony"
    ],
    "license": "MIT",
    "authors": [
@@ -15,17 +20,18 @@
       }
    ],
    "require": {
-      "php": ">=8.3 <8.6",
+      "php": "^8.3",
+      "ext-json": "*",
       "psr/http-client": "^1.0",
       "psr/http-factory": "^1.1",
-      "psr/http-message": "^2.0"
+      "psr/http-message": "^1.1 || ^2.0"
    },
    "require-dev": {
       "phpunit/phpunit": "^11.0",
-      "phpstan/phpstan": "^1.11",
+      "phpstan/phpstan": "^2.1",
       "symfony/http-client": "^7.0 || ^8.0",
       "nyholm/psr7": "^1.8",
-      "rector/rector": "^1.2"
+      "rector/rector": "^2.0"
    },
    "autoload": {
       "psr-4": {
@@ -46,8 +52,21 @@
       "test": "phpunit",
       "stan": "phpstan analyse -c phpstan.neon --debug",
       "rector": "@php vendor/bin/rector process --config=rector.php",
-      "rector:check": "@php vendor/bin/rector process --config=rector.php --dry-run"
+      "rector:check": "@php vendor/bin/rector process --config=rector.php --dry-run",
+      "test:coverage": "phpunit --coverage-text"
    },
    "minimum-stability": "stable",
-   "prefer-stable": true
+   "prefer-stable": true,
+   "homepage": "https://github.com/sudiptpa/ipstack",
+   "support": {
+      "issues": "https://github.com/sudiptpa/ipstack/issues",
+      "source": "https://github.com/sudiptpa/ipstack"
+   },
+   "suggest": {
+      "symfony/http-client": "A PSR-18 client (with nyholm/psr7 for PSR-17 factories)",
+      "nyholm/psr7": "PSR-17 request factory for the quick start"
+   },
+   "config": {
+      "sort-packages": true
+   }
 }

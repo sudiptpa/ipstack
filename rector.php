@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector;
 use Rector\Config\RectorConfig;
-use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
 use Rector\ValueObject\PhpVersion;
 
@@ -12,10 +12,12 @@ return RectorConfig::configure()
         __DIR__ . '/src',
         __DIR__ . '/tests',
     ])
+    ->withSkip([
+        ThrowWithPreviousExceptionRector::class => [__DIR__ . '/src/Transport/Psr18Transport.php'],
+    ])
     ->withPhpVersion(PhpVersion::PHP_83)
     ->withSets([
         SetList::CODE_QUALITY,
         SetList::TYPE_DECLARATION,
         SetList::DEAD_CODE,
-        LevelSetList::UP_TO_PHP_83,
     ]);

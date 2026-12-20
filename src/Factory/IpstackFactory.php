@@ -67,7 +67,7 @@ final class IpstackFactory
         $endpoint = new Endpoint($this->baseUrl);
         $mapper = new IpstackResultMapper();
 
-        if ($this->transport === null) {
+        if (!$this->transport instanceof \Ipstack\Transport\TransportInterface) {
             throw new \InvalidArgumentException(
                 'No transport configured. Provide a PSR-18 based transport via withTransport().'
             );
