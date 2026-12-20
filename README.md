@@ -127,6 +127,8 @@ echo $result->formatted() . PHP_EOL;
 echo ($result->country->name ?? 'unknown') . PHP_EOL;
 ```
 
+The target can be an IPv4 address, an IPv6 address or a hostname such as `example.com`. The client only rejects an empty value and leaves other checks to the API, which answers an invalid address with `InvalidIpException`.
+
 ### 4) Requester IP (`/check`)
 
 ```php
