@@ -322,7 +322,7 @@ Checked against the live API on the free plan:
 | `security()` | Error 105, needs a paid plan |
 | `lookupBulk()` | Error 303, needs a paid plan |
 
-Other plan limits (for example the `time_zone` and `currency` modules) follow the [ipstack plan table](https://ipstack.com/product). A module your plan does not include returns an API error or is left out of the response. Error 105 also covers a plan that does not allow HTTPS. If you see it on a plain lookup, check the plan before changing the base URL.
+Other plan limits (for example the `time_zone` and `currency` modules) follow the [ipstack plan table](https://ipstack.com/product). A module your plan does not include returns an API error or is left out of the response. Error 105 also comes with the type `https_access_restricted` when a plan does not allow HTTPS (listed in the ipstack OpenAPI spec, not seen on the free plan). If you see it on a plain lookup, check the plan before changing the base URL.
 
 The free plan allows only a few calls per second. A short burst can return error `106`.
 
