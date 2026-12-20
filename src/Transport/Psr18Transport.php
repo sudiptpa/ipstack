@@ -44,7 +44,7 @@ final class Psr18Transport implements TransportInterface
                 return $data;
             }
 
-            throw new TransportException("Unexpected HTTP status: {$code}");
+            throw new TransportException("Unexpected HTTP status: {$code}", $code);
         }
 
         if (!is_array($data)) {

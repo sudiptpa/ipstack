@@ -63,10 +63,13 @@ final class Psr18TransportTest extends TestCase
 
         $transport = new Psr18Transport($http, $requests);
 
-        $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('Unexpected HTTP status: 403');
-
-        $transport->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'KEY']);
+        try {
+            $transport->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'KEY']);
+            $this->fail('Expected TransportException');
+        } catch (TransportException $e) {
+            $this->assertSame('Unexpected HTTP status: 403', $e->getMessage());
+            $this->assertSame(403, $e->statusCode);
+        }
     }
 
     public function testGetThrowsInvalidResponseExceptionWhenJsonIsInvalid(): void
