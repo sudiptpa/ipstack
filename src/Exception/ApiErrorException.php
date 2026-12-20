@@ -8,7 +8,8 @@ class ApiErrorException extends IpstackException
 {
     public function __construct(
         public readonly int|string|null $apiCode,
-        string $message
+        string $message,
+        public readonly ?string $apiType = null
     ) {
         parent::__construct($message);
     }
