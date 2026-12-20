@@ -24,6 +24,7 @@
 ### Fixed
 
 - The API access key is removed from transport exception messages and is hidden from stack trace arguments (PHP 8.2 and later).
+- `var_dump()` and `print_r()` of `Config` mask the access key, and `Config` cannot be serialized.
 - Request query strings always use `&` and RFC 3986 encoding, whatever `arg_separator.output` is set to.
 - Spaces around an IP are trimmed before the request.
 - A negative number sent as a string, such as `gmt_offset`, is mapped correctly. The `AS` prefix is accepted for `asn` only.
