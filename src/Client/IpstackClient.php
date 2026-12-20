@@ -40,6 +40,11 @@ final class IpstackClient
         return $this->mapSingle($data);
     }
 
+    public function query(string $ip): LookupBuilder
+    {
+        return new LookupBuilder($this, $ip, Options::create());
+    }
+
     public function lookupRequester(?Options $options = null): IpstackResult
     {
         $data = $this->transport->get(
@@ -50,9 +55,7 @@ final class IpstackClient
         return $this->mapSingle($data);
     }
 
-    /**
-     * @param list<string> $ips
-     */
+    /** @param list<mixed> $ips */
     public function lookupBulk(array $ips, ?Options $options = null): IpstackCollection
     {
         if ($ips === []) {
@@ -63,11 +66,18 @@ final class IpstackClient
             throw new TooManyIpsException(null, 'Bulk lookup supports up to 50 IPs per request.');
         }
 
-        $ips = array_map('trim', $ips);
-
+        $normalizedIps = [];
         foreach ($ips as $ip) {
+            if (!is_string($ip)) {
+                throw new InvalidIpException('Each bulk lookup item must be a string IP address.');
+            }
+
+            $ip = trim($ip);
             $this->assertIp($ip);
+            $normalizedIps[] = $ip;
         }
+
+        $ips = $normalizedIps;
 
         /** @var array<mixed> $data */
         $data = $this->transport->get(

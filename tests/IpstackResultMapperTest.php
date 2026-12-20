@@ -73,7 +73,7 @@ final class IpstackResultMapperTest extends TestCase
     {
         $result = (new IpstackResultMapper())->map(['ip' => '1', 'ip_routing_type' => 'fixed']);
 
-        $this->assertSame('fixed', $result->routing?->ipRoutingTyp);
+        $this->assertSame('fixed', $result->routing?->ipRoutingType);
     }
 
     public function testMissingIpMapsToEmptyString(): void
@@ -157,6 +157,6 @@ final class IpstackResultMapperTest extends TestCase
         $this->assertFalse($result->security->hostingFacility);
         $this->assertTrue($result->security->isTor);
         $this->assertSame('31100', $result->routing?->msa);
-        $this->assertNull($result->routing->ipRoutingTyp);
+        $this->assertNull($result->routing->ipRoutingType);
     }
 }

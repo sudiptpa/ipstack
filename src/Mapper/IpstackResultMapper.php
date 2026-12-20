@@ -132,7 +132,7 @@ final class IpstackResultMapper
             msa: self::string($data['msa'] ?? null),
             dma: self::string($data['dma'] ?? null),
             radius: self::float($data['radius'] ?? null),
-            ipRoutingTyp: self::string($data['ip_routing_type'] ?? null),
+            ipRoutingType: self::string($data['ip_routing_type'] ?? null),
             connectionType: self::string($data['connection_type'] ?? null),
         );
 
@@ -183,8 +183,14 @@ final class IpstackResultMapper
             }
 
             $type = $p->getType();
-            $args[$name] = $type instanceof ReflectionNamedType && $type->getName() === 'string'
-                ? self::string($data[$key] ?? null)
+            $args[$name] = $type instanceof ReflectionNamedType
+                ? match ($type->getName()) {
+                    'string' => self::string($data[$key] ?? null),
+                    'int' => self::int($data[$key] ?? null),
+                    'float' => self::float($data[$key] ?? null),
+                    'bool' => self::bool($data[$key] ?? null),
+                    default => $p->getDefaultValue(),
+                }
                 : $p->getDefaultValue();
         }
 

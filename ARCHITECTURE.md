@@ -14,7 +14,8 @@ src/
     IpstackFactory.php            Fluent builder for client configuration
   Client/
     IpstackClient.php             Main API client (lookup/check/bulk)
-    Config.php                    Runtime client configuration
+    LookupBuilder.php             Immutable fluent single-lookup builder
+    Config.php                    Access-key configuration
     Endpoint.php                  Builds request URLs (single, bulk, /check)
     Options.php                   Query options (fields, language, modules)
   Transport/
@@ -82,7 +83,7 @@ tests/
 ## Extension Points
 
 - Implement `TransportInterface` to integrate any HTTP stack.
-- Extend usage via `Options` for query modules (`security`, `hostname`, `language`, `fields`).
+- Extend usage via `Options` for query modules (`security`, `hostname`, `language`, `fields`). `IpstackClient::query()` provides an immutable fluent single-lookup builder over the same path.
 - Use `IpstackResultMapper` as the single mapping layer when adding new ipstack response attributes.
 
 ## Testing Strategy

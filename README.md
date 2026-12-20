@@ -127,6 +127,15 @@ echo $result->formatted() . PHP_EOL;
 echo ($result->country->name ?? 'unknown') . PHP_EOL;
 ```
 
+For a single lookup, the same options can be written as an immutable fluent query:
+
+```php
+$result = $client->query('8.8.8.8')
+    ->fields(['ip', 'country_name'])
+    ->language('de')
+    ->get();
+```
+
 The target can be an IPv4 address, an IPv6 address or a hostname such as `example.com`. The client only rejects an empty value and leaves other checks to the API, which answers an invalid address with `InvalidIpException`.
 
 ### 4) Requester IP (`/check`)
@@ -154,7 +163,7 @@ Notes:
 - Empty list returns an empty `Ipstack\Model\IpstackCollection`
 - More than 50 IPs throws `Ipstack\Exception\TooManyIpsException`
 - Bulk lookup needs a paid plan. On the free plan it throws `BatchNotSupportedException` (error 303)
-- If one IP in the list is rejected by the API, the whole call throws
+- If the API returns an error row, the client throws for that row. The official API docs do not define mixed success/error batch responses.
 
 ### 6) Access raw payload and JSON output
 
@@ -329,8 +338,8 @@ The free plan allows only a few calls per second. A short burst can return error
 
 ## Scope
 
-- JSON only. The `output=xml` and `callback` (JSONP) parameters are not supported.
-- Supported `language()` values: `en`, `de`, `es`, `fr`, `ja`, `pt-br`, `ru`, `zh`.
+- The package parses JSON responses only. It does not expose the API's `output=xml` or `callback` (JSONP) parameters.
+- The API documents these `language()` values: `en`, `de`, `es`, `fr`, `ja`, `pt-br`, `ru`, `zh`. The SDK forwards the value without validation; the API decides whether it is accepted.
 - The access key goes in the query string, which is how ipstack works. The key is removed from exception messages. See `SECURITY.md`.
 - Optional fields are `null` when ipstack does not return them (for example `security` without `->security()`, or a plan that excludes the module).
 
@@ -397,11 +406,14 @@ $client = Ipstack::factory()
     ->build();
 ```
 
-## Upgrading to 2.2
+## Upgrading to 3.0
 
 - `Options` is now immutable. Use the returned object: `$options = $options->fields('ip');`.
 - `Security::$hostingFacility` is now `?bool`.
 - `ApiErrorException` now has `$apiType`.
+- `Routing::$ipRoutingTyp` is renamed to `Routing::$ipRoutingType`.
+- `Config` accepts only the access key. Configure the base URL through the factory.
+- `IpstackClient::query()` provides an immutable fluent single-lookup builder.
 
 See `CHANGELOG.md` for the full list.
 
@@ -460,7 +472,7 @@ composer rector:check
 
 ## Changelog
 
-See `CHANGELOG.md` for release notes (upcoming: `v2.2.0`).
+See `CHANGELOG.md` for release notes (upcoming: `v3.0.0`).
 
 ## Author
 

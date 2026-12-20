@@ -109,7 +109,7 @@ final class IpstackSpecContractTest extends TestCase
         $this->assertSame('31100', $r->routing?->msa);
         $this->assertSame('803', $r->routing->dma);
         $this->assertSame(0.0, $r->routing->radius);
-        $this->assertSame('fixed', $r->routing->ipRoutingTyp);
+        $this->assertSame('fixed', $r->routing->ipRoutingType);
         $this->assertSame('tx', $r->routing->connectionType);
 
         $this->assertSame(5368361, $r->location?->geonameId);

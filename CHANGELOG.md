@@ -1,10 +1,12 @@
 # Changelog
 
-## v2.2.0 - Unreleased
+## v3.0.0 - Unreleased
 
 ### Breaking
 
 - `Options` is now immutable. Each method (`fields()`, `language()`, `security()`, `hostname()`) returns a new instance, so use the returned value.
+- `Routing::$ipRoutingTyp` is renamed to `Routing::$ipRoutingType`.
+- `Config` now stores only the access key. Base URL ownership stays with the endpoint builder.
 - `Security::$hostingFacility` is now `?bool` (it was `?string`), matching the API.
 - `Security::$isVpn` and the `is_vpn` key are removed. They are not in the ipstack docs or OpenAPI spec.
 - `IpstackResult` has new constructor parameters (`hostname`, `continent`, `timeZone`, `currency`) before the last one. Use named arguments when you build it yourself.
@@ -14,6 +16,7 @@
 ### Added
 
 - New models: `Continent`, `TimeZone`, `Currency`, plus `IpstackResult::$hostname`.
+- Added an immutable fluent builder for single lookups via `IpstackClient::query()`.
 - New `Location` fields: `geonameId`, `countryFlagEmoji`, `countryFlagEmojiUnicode`, `isEu`.
 - New `Security` fields: `proxyType`, `isCrawler`, `crawlerName`, `crawlerType`, `threatLevel`, `threatTypes`.
 - New exceptions: `AuthenticationException` (101, 102), `PlanRestrictedException` (105) and `InvalidIpException` (106, or an empty IP).

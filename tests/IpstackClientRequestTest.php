@@ -58,6 +58,25 @@ final class IpstackClientRequestTest extends TestCase
         $this->assertSame('https://api.ipstack.com/check', $transport->calls[0]['url']);
     }
 
+    public function testQueryBuilderReusesLookupWithFluentOptions(): void
+    {
+        $transport = new FakeTransport(['ip' => '8.8.8.8']);
+
+        $result = $this->client($transport)
+            ->query('8.8.8.8')
+            ->fields(['ip', 'city'])
+            ->language('de')
+            ->security()
+            ->hostname(false)
+            ->get();
+
+        $this->assertSame('8.8.8.8', $result->ip);
+        $this->assertSame(
+            ['access_key' => 'KEY', 'fields' => 'ip,city', 'language' => 'de', 'security' => 1, 'hostname' => 0],
+            $transport->calls[0]['query']
+        );
+    }
+
     public function testBulkJoinsIpsWithCommas(): void
     {
         $transport = new FakeTransport([['ip' => '8.8.8.8'], ['ip' => '1.1.1.1']]);
@@ -84,6 +103,18 @@ final class IpstackClientRequestTest extends TestCase
         $this->expectException(InvalidIpException::class);
 
         $this->client(new FakeTransport([]))->lookupBulk(['8.8.8.8', '']);
+    }
+
+    public function testBulkRejectsNonStringIpEntryBeforeAnyRequest(): void
+    {
+        $transport = new FakeTransport([]);
+
+        try {
+            $this->client($transport)->lookupBulk(['8.8.8.8', 123]);
+            $this->fail('Expected InvalidIpException');
+        } catch (InvalidIpException) {
+            $this->assertSame([], $transport->calls);
+        }
     }
 
     public function testBulkOverLimitThrowsTooManyIps(): void

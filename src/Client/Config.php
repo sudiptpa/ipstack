@@ -8,14 +8,13 @@ final class Config
 {
     public function __construct(
         #[\SensitiveParameter]
-        public readonly string $accessKey,
-        public readonly string $baseUrl = 'https://api.ipstack.com'
+        public readonly string $accessKey
     ) {}
 
     /** @return array<string,string> */
     public function __debugInfo(): array
     {
-        return ['accessKey' => '***', 'baseUrl' => $this->baseUrl];
+        return ['accessKey' => '***'];
     }
 
     /** @return never */

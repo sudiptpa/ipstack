@@ -10,7 +10,7 @@ final class Routing
         public readonly ?string $msa = null,
         public readonly ?string $dma = null,
         public readonly ?float $radius = null,
-        public readonly ?string $ipRoutingTyp = null,
+        public readonly ?string $ipRoutingType = null,
         public readonly ?string $connectionType = null,
     ) {}
 }

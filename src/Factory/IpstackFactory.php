@@ -63,7 +63,7 @@ final class IpstackFactory
             throw new \InvalidArgumentException('Access key is required.');
         }
 
-        $config = new Config($this->accessKey, $this->baseUrl);
+        $config = new Config($this->accessKey);
         $endpoint = new Endpoint($this->baseUrl);
         $mapper = new IpstackResultMapper();
 
