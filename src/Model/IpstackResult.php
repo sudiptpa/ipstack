@@ -23,6 +23,10 @@ final class IpstackResult implements \JsonSerializable
         public readonly ?Connection $connection = null,
         public readonly ?Security $security = null,
         public readonly ?Routing $routing = null,
+        public readonly ?string $hostname = null,
+        public readonly Continent $continent = new Continent(),
+        public readonly ?TimeZone $timeZone = null,
+        public readonly ?Currency $currency = null,
 
         /** @var array<string,mixed> */
         private readonly array $raw = [],
