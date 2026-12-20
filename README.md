@@ -354,9 +354,9 @@ The free plan allows only a few calls per second. A short burst can return error
 
 - Build the client once and reuse it.
 - Set timeouts on your HTTP client, for example `new Psr18Client(HttpClient::create(['timeout' => 5]))`.
-- Cache results per IP in your app (a PSR-16 cache works well). Locations change slowly, and this saves quota.
+- Cache results per IP in your app (a PSR-16 cache works) to save API calls.
 - Catch `RateLimitException` and retry later. The package does not retry on its own.
-- Private addresses such as `192.168.1.1` do not throw. They return a result with mostly empty fields.
+- A private address such as `192.168.1.1` does not throw. The API returns a result for it.
 
 ## Laravel
 

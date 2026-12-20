@@ -65,7 +65,7 @@ final class IpstackResultMapper
         if (is_array($data['connection'] ?? null)) {
             $c = $data['connection'];
             $connection = new Connection(
-                asn: self::asn($c['asn'] ?? null),
+                asn: self::int($c['asn'] ?? null),
                 isp: self::string($c['isp'] ?? null),
                 sld: self::string($c['sld'] ?? null),
                 tld: self::string($c['tld'] ?? null),
@@ -82,7 +82,6 @@ final class IpstackResultMapper
             $s = $data['security'];
             $security = new Security(
                 isProxy: self::bool($s['is_proxy'] ?? null),
-                isVpn: self::bool($s['is_vpn'] ?? null),
                 isTor: self::bool($s['is_tor'] ?? null),
                 proxyLastDetected: self::string($s['proxy_last_detected'] ?? null),
                 proxyLevel: self::string($s['proxy_level'] ?? null),
@@ -132,7 +131,7 @@ final class IpstackResultMapper
             msa: self::string($data['msa'] ?? null),
             dma: self::string($data['dma'] ?? null),
             radius: self::float($data['radius'] ?? null),
-            ipRoutingTyp: self::string($data['ip_routing_type'] ?? $data['ip_routing_typ'] ?? null),
+            ipRoutingTyp: self::string($data['ip_routing_type'] ?? null),
             connectionType: self::string($data['connection_type'] ?? null),
         );
 
@@ -207,15 +206,6 @@ final class IpstackResultMapper
         }
 
         return null;
-    }
-
-    private static function asn(mixed $value): ?int
-    {
-        if (is_string($value) && preg_match('/^AS(\d+)$/i', trim($value), $m) === 1) {
-            return (int) $m[1];
-        }
-
-        return self::int($value);
     }
 
     private static function float(mixed $value): ?float

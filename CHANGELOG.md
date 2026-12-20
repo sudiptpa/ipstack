@@ -6,6 +6,7 @@
 
 - `Options` is now immutable. Each method (`fields()`, `language()`, `security()`, `hostname()`) returns a new instance, so use the returned value.
 - `Security::$hostingFacility` is now `?bool` (it was `?string`), matching the API.
+- `Security::$isVpn` and the `is_vpn` key are removed. They are not in the ipstack docs or OpenAPI spec.
 - `IpstackResult` has new constructor parameters (`hostname`, `continent`, `timeZone`, `currency`) before the last one. Use named arguments when you build it yourself.
 - `ApiErrorException` takes an optional third argument, the API error `type`, available as `$e->apiType`.
 - Minimum `psr/http-message` is `^1.1 || ^2.0`.
@@ -27,14 +28,14 @@
 - `var_dump()` and `print_r()` of `Config` mask the access key, and `Config` cannot be serialized.
 - Request query strings always use `&` and RFC 3986 encoding, whatever `arg_separator.output` is set to.
 - Spaces around an IP are trimmed before the request.
-- A negative number sent as a string, such as `gmt_offset`, is mapped correctly. The `AS` prefix is accepted for `asn` only.
+- A negative number sent as a string, such as `gmt_offset`, is mapped correctly.
 - A bulk response that contains a row that is not an object throws `InvalidResponseException` instead of dropping the row.
 - Empty option values, such as `fields([])`, are left out of the request.
 - API error bodies sent with HTTP 4xx/5xx now become typed exceptions instead of a generic status error.
 - A `success: false` response without an error body now throws.
-- The mapper no longer fails on unexpected scalar types (for example an integer `zip`, an `"AS15169"` style `asn`, or a string boolean).
+- The mapper no longer fails on unexpected scalar types (for example an integer `zip`, or a string boolean).
 - `country_flag` and `calling_code` are read from the `location` block, where the API returns them.
-- `ip_routing_type` is read correctly. The old misspelled key still works.
+- `ip_routing_type` is read from the response. The misspelled key `ip_routing_typ` is no longer read.
 
 ### Changed
 

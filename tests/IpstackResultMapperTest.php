@@ -28,14 +28,13 @@ final class IpstackResultMapperTest extends TestCase
     {
         $result = (new IpstackResultMapper())->map([
             'ip' => '8.8.8.8',
-            'connection' => ['asn' => 'AS15169', 'home' => 'false'],
-            'security' => ['is_proxy' => 0, 'is_vpn' => true, 'is_tor' => 'maybe'],
+            'connection' => ['asn' => '15169', 'home' => 'false'],
+            'security' => ['is_proxy' => 0, 'is_tor' => 'maybe'],
         ]);
 
         $this->assertSame(15169, $result->connection?->asn);
         $this->assertFalse($result->connection->home);
         $this->assertFalse($result->security?->isProxy);
-        $this->assertTrue($result->security->isVpn);
         $this->assertNull($result->security->isTor);
     }
 
@@ -70,12 +69,11 @@ final class IpstackResultMapperTest extends TestCase
         $this->assertSame('1', $result->country->callingCode);
     }
 
-    public function testRoutingTypeAcceptsBothSpellings(): void
+    public function testRoutingTypeIsReadFromIpRoutingType(): void
     {
-        $mapper = new IpstackResultMapper();
+        $result = (new IpstackResultMapper())->map(['ip' => '1', 'ip_routing_type' => 'fixed']);
 
-        $this->assertSame('fixed', $mapper->map(['ip' => '1', 'ip_routing_type' => 'fixed'])->routing?->ipRoutingTyp);
-        $this->assertSame('fixed', $mapper->map(['ip' => '1', 'ip_routing_typ' => 'fixed'])->routing?->ipRoutingTyp);
+        $this->assertSame('fixed', $result->routing?->ipRoutingTyp);
     }
 
     public function testMissingIpMapsToEmptyString(): void
