@@ -267,10 +267,11 @@ API exceptions (all extend `ApiErrorException`, which exposes `$e->apiCode` and 
 
 | Code | Type | Exception |
 | --- | --- | --- |
-| 101 | `invalid_access_key` | `AuthenticationException` |
+| 101 | `missing_access_key`, `invalid_access_key` | `AuthenticationException` |
 | 102 | `inactive_user` | `AuthenticationException` |
+| 103 | `invalid_api_function` | `ApiErrorException` |
 | 104 | `usage_limit_reached` | `RateLimitException` |
-| 105 | `function_access_restricted` | `PlanRestrictedException` |
+| 105 | `function_access_restricted`, `https_access_restricted` | `PlanRestrictedException` |
 | 106 | `rate_limit_reached` | `RateLimitException` |
 | 106 | `invalid_ip_address` | `InvalidIpException` |
 | 301 | `invalid_fields` | `InvalidFieldsException` |
@@ -301,7 +302,7 @@ IPSTACK_ACCESS_KEY=your_key php -r 'require "vendor/autoload.php"; $c=Ipstack\Ip
 - `RateLimitException`
   - Code `104`: monthly quota reached. Code `106` (`rate_limit_reached`): too many calls in a short time. The free plan allows very few calls per second, so space calls out.
 - `AuthenticationException` (`101`) with a key that looks right
-  - Make sure the key belongs to an active ipstack plan. A key from another APILayer product does not work until ipstack is activated in your APILayer dashboard.
+  - The API did not accept the key. Check that it is the key of an active ipstack subscription.
 - `PlanRestrictedException` (`105`)
   - The option you used (for example `security`) is not part of your plan.
 

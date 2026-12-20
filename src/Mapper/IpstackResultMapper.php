@@ -27,8 +27,9 @@ final class IpstackResultMapper
     {
         $locationData = is_array($data['location'] ?? null) ? $data['location'] : [];
 
-        // Some responses nest the flag and calling code under "location".
-        $countrySource = $data + array_intersect_key($locationData, array_flip(['country_flag', 'calling_code']));
+        // The flag and calling code are part of the "location" block.
+        $locationKeys = array_flip(['country_flag', 'calling_code']);
+        $countrySource = array_diff_key($data, $locationKeys) + array_intersect_key($locationData, $locationKeys);
 
         /** @var Country $country */
         $country = $this->hydrate(Country::class, $countrySource);

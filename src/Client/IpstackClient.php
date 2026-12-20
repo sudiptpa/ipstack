@@ -75,7 +75,7 @@ final class IpstackClient
             $this->buildQuery($options)
         );
 
-        // If API error wrapper returned (assoc), throw
+        // A single object means an API error, or one result when the list had one IP.
         if (!array_is_list($data)) {
             /** @var array<string,mixed> $assoc */
             $assoc = $data;
