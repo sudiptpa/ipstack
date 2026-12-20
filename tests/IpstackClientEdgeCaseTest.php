@@ -13,6 +13,7 @@ use Ipstack\Exception\IpstackException;
 use Ipstack\Exception\TooManyIpsException;
 use Ipstack\Mapper\IpstackResultMapper;
 use Ipstack\Tests\Fakes\FakeTransport;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class IpstackClientEdgeCaseTest extends TestCase
@@ -97,9 +98,9 @@ final class IpstackClientEdgeCaseTest extends TestCase
     }
 
     /**
-     * @dataProvider apiErrorInBulkProvider
      * @param class-string<\Throwable> $class
      */
+    #[DataProvider('apiErrorInBulkProvider')]
     public function testLookupBulkMapsTypedApiErrors(int $code, string $class): void
     {
         $client = new IpstackClient(

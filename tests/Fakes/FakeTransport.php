@@ -8,14 +8,11 @@ use Ipstack\Transport\TransportInterface;
 
 final class FakeTransport implements TransportInterface
 {
-    /** @var array<mixed> */
-    private array $next;
+    /** @var list<array{url:string,query:array<string,string|int>}> */
+    public array $calls = [];
 
     /** @param array<mixed> $next */
-    public function __construct(array $next)
-    {
-        $this->next = $next;
-    }
+    public function __construct(private readonly array $next) {}
 
     /**
      * @param array<string,string|int> $query
@@ -23,6 +20,8 @@ final class FakeTransport implements TransportInterface
      */
     public function get(string $url, array $query): array
     {
+        $this->calls[] = ['url' => $url, 'query' => $query];
+
         return $this->next;
     }
 }

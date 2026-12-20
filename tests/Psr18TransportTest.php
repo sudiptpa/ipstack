@@ -107,4 +107,48 @@ final class Psr18TransportTest extends TestCase
 
         $transport->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'KEY']);
     }
+
+    public function testGetRedactsAccessKeyFromClientErrorMessage(): void
+    {
+        $request = $this->createMock(RequestInterface::class);
+        $requests = $this->createMock(RequestFactoryInterface::class);
+        $http = $this->createMock(ClientInterface::class);
+
+        $requests->method('createRequest')->willReturn($request);
+        $http->method('sendRequest')->willThrowException(
+            new \RuntimeException('Could not connect to "https://api.ipstack.com/8.8.8.8?access_key=SECRET123&fields=ip"')
+        );
+
+        $transport = new Psr18Transport($http, $requests);
+
+        try {
+            $transport->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'SECRET123']);
+            $this->fail('Expected TransportException');
+        } catch (TransportException $e) {
+            $this->assertStringNotContainsString('SECRET123', $e->getMessage());
+            $this->assertStringContainsString('access_key=***&fields=ip', $e->getMessage());
+            $this->assertNull($e->getPrevious());
+        }
+    }
+
+    public function testGetReturnsErrorBodyOnClientErrorStatus(): void
+    {
+        $request = $this->createMock(RequestInterface::class);
+        $requests = $this->createMock(RequestFactoryInterface::class);
+        $http = $this->createMock(ClientInterface::class);
+        $response = $this->createMock(ResponseInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
+
+        $requests->method('createRequest')->willReturn($request);
+        $http->method('sendRequest')->willReturn($response);
+        $response->method('getStatusCode')->willReturn(401);
+        $response->method('getBody')->willReturn($stream);
+        $stream->method('__toString')->willReturn('{"success":false,"error":{"code":101,"type":"invalid_access_key","info":"bad"}}');
+
+        $transport = new Psr18Transport($http, $requests);
+        $data = $transport->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'KEY']);
+
+        $this->assertIsArray($data['error']);
+        $this->assertSame(101, $data['error']['code']);
+    }
 }
