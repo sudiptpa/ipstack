@@ -113,7 +113,10 @@ final class IpstackClientRequestTest extends TestCase
     /** @return iterable<string, array{int, string, class-string}> */
     public static function apiErrorProvider(): iterable
     {
+        yield 'missing key' => [101, 'missing_access_key', AuthenticationException::class];
+        yield 'invalid key' => [101, 'invalid_access_key', AuthenticationException::class];
         yield 'inactive user' => [102, 'inactive_user', AuthenticationException::class];
+        yield 'invalid api function' => [103, 'invalid_api_function', ApiErrorException::class];
         yield 'usage limit' => [104, 'usage_limit_reached', RateLimitException::class];
         yield 'plan restricted' => [105, 'function_access_restricted', PlanRestrictedException::class];
         yield 'rate limit' => [106, 'rate_limit_reached', RateLimitException::class];

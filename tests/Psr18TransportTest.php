@@ -7,6 +7,7 @@ namespace Ipstack\Tests;
 use Ipstack\Exception\InvalidResponseException;
 use Ipstack\Exception\TransportException;
 use Ipstack\Transport\Psr18Transport;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -70,6 +71,56 @@ final class Psr18TransportTest extends TestCase
             $this->assertSame('Unexpected HTTP status: 403', $e->getMessage());
             $this->assertSame(403, $e->statusCode);
         }
+    }
+
+    /** @return iterable<string, array{int}> */
+    public static function failureStatusProvider(): iterable
+    {
+        foreach ([401, 403, 404, 422, 429, 500, 502, 503] as $status) {
+            yield "http {$status}" => [$status];
+        }
+    }
+
+    #[DataProvider('failureStatusProvider')]
+    public function testStatusWithoutErrorBodyKeepsTheStatusCode(int $status): void
+    {
+        $transport = $this->transportReturning($status, '');
+
+        try {
+            $transport->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'KEY']);
+            $this->fail('Expected TransportException');
+        } catch (TransportException $e) {
+            $this->assertSame($status, $e->statusCode);
+            $this->assertStringNotContainsString('KEY', $e->getMessage());
+        }
+    }
+
+    #[DataProvider('failureStatusProvider')]
+    public function testStatusWithApiErrorBodyReturnsTheBody(int $status): void
+    {
+        $body = '{"success":false,"error":{"code":106,"type":"rate_limit_reached","info":"x"}}';
+
+        $data = $this->transportReturning($status, $body)
+            ->get('https://api.ipstack.com/8.8.8.8', ['access_key' => 'KEY']);
+
+        $this->assertIsArray($data['error']);
+        $this->assertSame(106, $data['error']['code']);
+    }
+
+    private function transportReturning(int $status, string $body): Psr18Transport
+    {
+        $requests = $this->createMock(RequestFactoryInterface::class);
+        $http = $this->createMock(ClientInterface::class);
+        $response = $this->createMock(ResponseInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
+
+        $requests->method('createRequest')->willReturn($this->createMock(RequestInterface::class));
+        $http->method('sendRequest')->willReturn($response);
+        $response->method('getStatusCode')->willReturn($status);
+        $response->method('getBody')->willReturn($stream);
+        $stream->method('__toString')->willReturn($body);
+
+        return new Psr18Transport($http, $requests);
     }
 
     public function testGetThrowsInvalidResponseExceptionWhenJsonIsInvalid(): void
