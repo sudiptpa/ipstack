@@ -1,17 +1,61 @@
-# CHANGE LOG
+# Changelog
 
-### v2.1.0 - 2026-02-20
+## v2.2.0 - Unreleased
 
-- Added production-readiness test coverage for:
-  - `IpstackClient` requester and bulk edge cases
-  - `IpstackFactory` configuration failure and success paths
-  - `Psr18Transport` request building, HTTP error handling, invalid JSON handling, and transport exception wrapping
-- Expanded CI quality gates to run `rector:check` in matrix builds.
+### Breaking
 
-### v1.0.0 - 2018-07-06
+- `Options` is now immutable. Each method (`fields()`, `language()`, `security()`, `hostname()`) returns a new instance, so use the returned value.
+- `Security::$hostingFacility` is now `?bool` (it was `?string`), matching the API.
+- `ApiErrorException` takes an optional third argument, the API error `type`, available as `$e->apiType`.
+- Minimum `psr/http-message` is `^1.1 || ^2.0`.
 
-- New Release
+### Added
 
-### v1.0.1 - 2018-07-06
+- New models: `Continent`, `TimeZone`, `Currency`, plus `IpstackResult::$hostname`.
+- New `Location` fields: `geonameId`, `countryFlagEmoji`, `countryFlagEmojiUnicode`, `isEu`.
+- New `Security` fields: `proxyType`, `isCrawler`, `crawlerName`, `crawlerType`, `threatLevel`, `threatTypes`.
+- New exceptions: `AuthenticationException` (101, 102), `PlanRestrictedException` (105) and `InvalidIpException` (106, or an empty IP).
+- `RateLimitException` now also covers error 106 with type `rate_limit_reached`.
+- Local checks for empty IPs and for more than 50 IPs in a bulk call.
 
-- Added support for API key based request.
+### Fixed
+
+- The API access key is removed from transport exception messages.
+- API error bodies sent with HTTP 4xx/5xx now become typed exceptions instead of a generic status error.
+- A `success: false` response without an error body now throws.
+- The mapper no longer fails on unexpected scalar types (for example an integer `zip`, an `"AS15169"` style `asn`, or a string boolean).
+- `country_flag` and `calling_code` are read from the `location` block, where the API returns them.
+- `ip_routing_type` is read correctly. The old misspelled key still works.
+
+### Changed
+
+- PHPStan runs at level `max`. PHPUnit fails on warnings, risky tests and deprecations.
+- Removed the duplicate `phpunit.xml.dist`. CI now runs a Rector check and a coverage job.
+
+## v2.1.0 - 2026-02-20
+
+- Added test coverage for `IpstackClient` requester and bulk edge cases, `IpstackFactory` failure and success paths, and `Psr18Transport` request building, HTTP errors, invalid JSON and exception wrapping.
+- CI runs `rector:check` in the matrix builds.
+
+## v2.0.0 - 2026-02-20
+
+- Rewritten as a PSR-18 client with a factory, typed models, a transport interface and typed exceptions.
+- PHP 8.3 or newer is required.
+- `lookupBulk()` accepts up to 50 IPs per request.
+- See the migration guide in the README.
+
+## v1.3.0 - 2018-07-18
+
+- Added more convenience methods.
+
+## v1.2.0 - 2018-07-08
+
+- Added HTTPS mode.
+
+## v1.0.1 - 2018-07-06
+
+- Added support for API key based requests.
+
+## v1.0.0 - 2018-07-06
+
+- Initial release.

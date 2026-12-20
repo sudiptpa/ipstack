@@ -15,7 +15,7 @@ src/
   Client/
     IpstackClient.php             Main API client (lookup/check/bulk)
     Config.php                    Runtime client configuration
-    Endpoint.php                  Endpoint constants/helpers
+    Endpoint.php                  Builds request URLs (single, bulk, /check)
     Options.php                   Query options (fields, language, modules)
   Transport/
     TransportInterface.php        HTTP abstraction contract
@@ -29,6 +29,9 @@ src/
     Region.php
     Location.php
     Security.php
+    Continent.php
+    TimeZone.php
+    Currency.php
     Connection.php
     Routing.php
     Attributes/MapFrom.php        Field mapping attribute for hydration
@@ -37,12 +40,17 @@ src/
     ApiErrorException.php         API error wrapper
     InvalidResponseException.php  Malformed/unexpected response
     TransportException.php        Transport-layer failure
+    AuthenticationException.php
+    PlanRestrictedException.php
+    InvalidIpException.php
     RateLimitException.php
     InvalidFieldsException.php
     TooManyIpsException.php
     BatchNotSupportedException.php
 tests/
   IpstackClientTest.php
+  IpstackClientRequestTest.php
+  IpstackResultMapperTest.php
   IpstackClientEdgeCaseTest.php
   IpstackFactoryTest.php
   Psr18TransportTest.php
@@ -63,7 +71,10 @@ tests/
 - `TransportException` for networking/transport failures.
 - `InvalidResponseException` for malformed payloads.
 - API-level errors are normalized into `ApiErrorException` and specific known subclasses:
-  - `RateLimitException`
+  - `AuthenticationException` (101, 102)
+  - `RateLimitException` (104, 106 `rate_limit_reached`)
+  - `PlanRestrictedException` (105)
+  - `InvalidIpException` (106 `invalid_ip_address`, or an empty IP)
   - `InvalidFieldsException`
   - `TooManyIpsException`
   - `BatchNotSupportedException`
@@ -76,6 +87,7 @@ tests/
 
 ## Testing Strategy
 
+- The transport reads the JSON error body on 4xx/5xx so API errors become typed exceptions, and removes the access key from exception messages.
 - Unit tests focus on client behavior, factory configuration, edge-case handling, and transport behavior.
 - `FakeTransport` enables deterministic tests without real network calls.
 - CI runs PHPUnit and PHPStan for regression and static safety.
