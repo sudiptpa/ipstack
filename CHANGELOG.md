@@ -17,7 +17,7 @@
 - New exceptions: `AuthenticationException` (101, 102), `PlanRestrictedException` (105) and `InvalidIpException` (106, or an empty IP).
 - `RateLimitException` now also covers error 106 with type `rate_limit_reached`.
 - `TransportException::$statusCode` holds the HTTP status when a response had no API error body (for example 429 or 502).
-- PHP 8.6 added to the CI test matrix.
+- PHP 8.6 is tested in CI.
 - Local checks for empty IPs and for more than 50 IPs in a bulk call.
 
 ### Fixed

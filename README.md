@@ -24,7 +24,7 @@ A modern, PSR-based PHP client for the [ipstack](https://ipstack.com) API.
 
 ## Requirements
 
-- PHP `8.3` to `8.5`
+- PHP `8.3` to `8.6`
 - `ext-json`
 - `psr/http-client`
 - `psr/http-factory`
@@ -439,7 +439,7 @@ Use this quick mapping to migrate legacy usage to the current API.
 
 ## Quality Gates
 
-CI runs the following checks across PHP `8.3`, `8.4`, and `8.5`:
+CI runs the following checks across PHP `8.3`, `8.4`, `8.5`, and `8.6`:
 
 - `composer test`
 - `composer stan` at PHPStan level `max` (on `prefer-stable` matrix jobs)
