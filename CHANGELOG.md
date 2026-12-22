@@ -33,6 +33,7 @@
 - Spaces around an IP are trimmed before the request.
 - A negative number sent as a string, such as `gmt_offset`, is mapped correctly.
 - A bulk response that contains a row that is not an object throws `InvalidResponseException` instead of dropping the row.
+- A bulk call for several IPs that gets a single object back throws `InvalidResponseException`.
 - Empty option values, such as `fields([])`, are left out of the request.
 - API error bodies sent with HTTP 4xx/5xx now become typed exceptions instead of a generic status error.
 - A `success: false` response without an error body now throws.
@@ -44,6 +45,10 @@
 
 - PHPStan runs at level `max`. PHPUnit fails on warnings, risky tests and deprecations.
 - Removed the duplicate `phpunit.xml.dist`. CI now runs a Rector check and a coverage job.
+
+### Not verified against the live API
+
+These follow the ipstack docs and OpenAPI spec and are covered by unit tests, but need a paid plan key to check live: successful bulk responses, and the `security`, `time_zone`, `currency` and `connection` payloads.
 
 ## v2.1.0 - 2026-02-20
 
