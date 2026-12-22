@@ -95,6 +95,32 @@ final class IpstackClientEdgeCaseTest extends TestCase
         $client->lookupBulk(['8.8.8.8', '1.1.1.1']);
     }
 
+    public function testLookupBulkRejectsSingleObjectForSeveralIps(): void
+    {
+        $client = new IpstackClient(
+            new Config('KEY'),
+            new Endpoint('https://api.ipstack.com'),
+            new FakeTransport(['ip' => '8.8.8.8', 'country_name' => 'United States']),
+            new IpstackResultMapper()
+        );
+
+        $this->expectException(\Ipstack\Exception\InvalidResponseException::class);
+
+        $client->lookupBulk(['8.8.8.8', '1.1.1.1']);
+    }
+
+    public function testLookupBulkAcceptsSingleObjectForOneIp(): void
+    {
+        $client = new IpstackClient(
+            new Config('KEY'),
+            new Endpoint('https://api.ipstack.com'),
+            new FakeTransport(['ip' => '8.8.8.8', 'country_name' => 'United States']),
+            new IpstackResultMapper()
+        );
+
+        self::assertCount(1, $client->lookupBulk(['8.8.8.8']));
+    }
+
     /**
      * @param class-string<\Throwable> $class
      */

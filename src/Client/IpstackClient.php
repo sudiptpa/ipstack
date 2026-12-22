@@ -89,7 +89,13 @@ final class IpstackClient
         if (!array_is_list($data)) {
             /** @var array<string,mixed> $assoc */
             $assoc = $data;
-            return new IpstackCollection([$this->mapSingle($assoc)]);
+            $single = $this->mapSingle($assoc);
+
+            if (count($ips) > 1) {
+                throw new InvalidResponseException('Bulk response is a single object, a list was expected.');
+            }
+
+            return new IpstackCollection([$single]);
         }
 
         $out = [];
