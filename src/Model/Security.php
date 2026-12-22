@@ -6,16 +6,22 @@ namespace Ipstack\Model;
 
 final class Security
 {
+    /**
+     * @param list<string> $threatTypes
+     */
     public function __construct(
         public readonly ?bool $isProxy = null,
-        public readonly ?bool $isVpn = null,
         public readonly ?bool $isTor = null,
-
-        // newer fields (May 2025 additions)
         public readonly ?string $proxyLastDetected = null,
         public readonly ?string $proxyLevel = null,
         public readonly ?string $vpnService = null,
         public readonly ?string $anonymizerStatus = null,
-        public readonly ?string $hostingFacility = null,
+        public readonly ?bool $hostingFacility = null,
+        public readonly ?string $proxyType = null,
+        public readonly ?bool $isCrawler = null,
+        public readonly ?string $crawlerName = null,
+        public readonly ?string $crawlerType = null,
+        public readonly ?string $threatLevel = null,
+        public readonly array $threatTypes = [],
     ) {}
 }

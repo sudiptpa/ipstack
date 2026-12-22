@@ -6,8 +6,8 @@ namespace Ipstack\Client;
 
 final class Options
 {
-    /** @var array<string,string|int> */
-    private array $query = [];
+    /** @param array<string,string|int> $query */
+    private function __construct(private readonly array $query = []) {}
 
     public static function create(): self
     {
@@ -17,31 +17,36 @@ final class Options
     /** @param list<string>|string $fields */
     public function fields(array|string $fields): self
     {
-        $this->query['fields'] = is_array($fields) ? implode(',', $fields) : $fields;
-        return $this;
+        return $this->with('fields', is_array($fields) ? implode(',', $fields) : $fields);
     }
 
     public function language(string $lang): self
     {
-        $this->query['language'] = $lang;
-        return $this;
+        return $this->with('language', $lang);
     }
 
     public function security(bool $enabled = true): self
     {
-        $this->query['security'] = $enabled ? 1 : 0;
-        return $this;
+        return $this->with('security', $enabled ? 1 : 0);
     }
 
     public function hostname(bool $enabled = true): self
     {
-        $this->query['hostname'] = $enabled ? 1 : 0;
-        return $this;
+        return $this->with('hostname', $enabled ? 1 : 0);
     }
 
     /** @return array<string,string|int> */
     public function toQuery(): array
     {
         return $this->query;
+    }
+
+    private function with(string $key, string|int $value): self
+    {
+        if ($value === '') {
+            return $this;
+        }
+
+        return new self([...$this->query, $key => $value]);
     }
 }

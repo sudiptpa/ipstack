@@ -13,6 +13,7 @@ use Ipstack\Exception\IpstackException;
 use Ipstack\Exception\TooManyIpsException;
 use Ipstack\Mapper\IpstackResultMapper;
 use Ipstack\Tests\Fakes\FakeTransport;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class IpstackClientEdgeCaseTest extends TestCase
@@ -70,7 +71,7 @@ final class IpstackClientEdgeCaseTest extends TestCase
         $client->lookupBulk($ips);
     }
 
-    public function testLookupBulkSkipsNonArrayRowsAndMapsArrayRows(): void
+    public function testLookupBulkRejectsNonArrayRows(): void
     {
         $client = new IpstackClient(
             new Config('KEY'),
@@ -89,17 +90,41 @@ final class IpstackClientEdgeCaseTest extends TestCase
             new IpstackResultMapper()
         );
 
-        $results = $client->lookupBulk(['8.8.8.8', '1.1.1.1']);
+        $this->expectException(\Ipstack\Exception\InvalidResponseException::class);
 
-        $this->assertCount(2, $results);
-        $this->assertSame('8.8.8.8', $results->all()[0]->ip);
-        $this->assertSame('1.1.1.1', $results->all()[1]->ip);
+        $client->lookupBulk(['8.8.8.8', '1.1.1.1']);
+    }
+
+    public function testLookupBulkRejectsSingleObjectForSeveralIps(): void
+    {
+        $client = new IpstackClient(
+            new Config('KEY'),
+            new Endpoint('https://api.ipstack.com'),
+            new FakeTransport(['ip' => '8.8.8.8', 'country_name' => 'United States']),
+            new IpstackResultMapper()
+        );
+
+        $this->expectException(\Ipstack\Exception\InvalidResponseException::class);
+
+        $client->lookupBulk(['8.8.8.8', '1.1.1.1']);
+    }
+
+    public function testLookupBulkAcceptsSingleObjectForOneIp(): void
+    {
+        $client = new IpstackClient(
+            new Config('KEY'),
+            new Endpoint('https://api.ipstack.com'),
+            new FakeTransport(['ip' => '8.8.8.8', 'country_name' => 'United States']),
+            new IpstackResultMapper()
+        );
+
+        self::assertCount(1, $client->lookupBulk(['8.8.8.8']));
     }
 
     /**
-     * @dataProvider apiErrorInBulkProvider
      * @param class-string<\Throwable> $class
      */
+    #[DataProvider('apiErrorInBulkProvider')]
     public function testLookupBulkMapsTypedApiErrors(int $code, string $class): void
     {
         $client = new IpstackClient(
@@ -114,6 +139,21 @@ final class IpstackClientEdgeCaseTest extends TestCase
         $this->expectException($class);
 
         $client->lookupBulk(['8.8.8.8']);
+    }
+
+    public function testLookupTrimsSurroundingSpaces(): void
+    {
+        $transport = new FakeTransport(['ip' => '8.8.8.8']);
+        $client = new IpstackClient(
+            new Config('KEY'),
+            new Endpoint('https://api.ipstack.com'),
+            $transport,
+            new IpstackResultMapper()
+        );
+
+        $client->lookup(' 8.8.8.8 ');
+
+        $this->assertSame('https://api.ipstack.com/8.8.8.8', $transport->calls[0]['url'] ?? null);
     }
 
     /**

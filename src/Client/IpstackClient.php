@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Ipstack\Client;
 
 use Ipstack\Exception\ApiErrorException;
+use Ipstack\Exception\AuthenticationException;
 use Ipstack\Exception\BatchNotSupportedException;
 use Ipstack\Exception\InvalidFieldsException;
-use Ipstack\Exception\IpstackException;
+use Ipstack\Exception\InvalidIpException;
+use Ipstack\Exception\PlanRestrictedException;
+use Ipstack\Exception\InvalidResponseException;
 use Ipstack\Exception\RateLimitException;
 use Ipstack\Exception\TooManyIpsException;
 use Ipstack\Mapper\IpstackResultMapper;
@@ -26,12 +29,20 @@ final class IpstackClient
 
     public function lookup(string $ip, ?Options $options = null): IpstackResult
     {
+        $ip = trim($ip);
+        $this->assertIp($ip);
+
         $data = $this->transport->get(
             $this->endpoint->standard($ip),
             $this->buildQuery($options)
         );
-        $this->throwIfApiError($data);
-        return $this->mapper->map($data);
+
+        return $this->mapSingle($data);
+    }
+
+    public function query(string $ip): LookupBuilder
+    {
+        return new LookupBuilder($this, $ip, Options::create());
     }
 
     public function lookupRequester(?Options $options = null): IpstackResult
@@ -40,13 +51,11 @@ final class IpstackClient
             $this->endpoint->requester(),
             $this->buildQuery($options)
         );
-        $this->throwIfApiError($data);
-        return $this->mapper->map($data);
+
+        return $this->mapSingle($data);
     }
 
-    /**
-     * @param list<string> $ips
-     */
+    /** @param list<mixed> $ips */
     public function lookupBulk(array $ips, ?Options $options = null): IpstackCollection
     {
         if ($ips === []) {
@@ -54,8 +63,21 @@ final class IpstackClient
         }
 
         if (count($ips) > 50) {
-            throw new IpstackException('Bulk lookup supports up to 50 IPs per request.');
+            throw new TooManyIpsException(null, 'Bulk lookup supports up to 50 IPs per request.');
         }
+
+        $normalizedIps = [];
+        foreach ($ips as $ip) {
+            if (!is_string($ip)) {
+                throw new InvalidIpException('Each bulk lookup item must be a string IP address.');
+            }
+
+            $ip = trim($ip);
+            $this->assertIp($ip);
+            $normalizedIps[] = $ip;
+        }
+
+        $ips = $normalizedIps;
 
         /** @var array<mixed> $data */
         $data = $this->transport->get(
@@ -63,28 +85,53 @@ final class IpstackClient
             $this->buildQuery($options)
         );
 
-        // If API error wrapper returned (assoc), throw
+        // A single object means an API error, or one result when the list had one IP.
         if (!array_is_list($data)) {
             /** @var array<string,mixed> $assoc */
             $assoc = $data;
-            $this->throwIfApiError($assoc);
-            return new IpstackCollection([$this->mapper->map($assoc)]);
+            $single = $this->mapSingle($assoc);
+
+            if (count($ips) > 1) {
+                throw new InvalidResponseException('Bulk response is a single object, a list was expected.');
+            }
+
+            return new IpstackCollection([$single]);
         }
 
         $out = [];
         foreach ($data as $row) {
             if (!is_array($row)) {
-                continue;
+                throw new InvalidResponseException('Bulk response contains a row that is not an object.');
             }
 
             /** @var array<string,mixed> $rowAssoc */
             $rowAssoc = $row;
 
-            $this->throwIfApiError($rowAssoc);
-            $out[] = $this->mapper->map($rowAssoc);
+            $out[] = $this->mapSingle($rowAssoc);
         }
 
         return new IpstackCollection($out);
+    }
+
+    private function assertIp(string $ip): void
+    {
+        if (trim($ip) === '') {
+            throw new InvalidIpException('IP address must not be empty.');
+        }
+    }
+
+    /** @param array<mixed> $data */
+    private function mapSingle(array $data): IpstackResult
+    {
+        $object = array_filter($data, is_string(...), ARRAY_FILTER_USE_KEY);
+
+        if ($object === []) {
+            throw new InvalidResponseException('Expected a result object in the response.');
+        }
+
+        $this->throwIfApiError($object);
+
+        return $this->mapper->map($object);
     }
 
     /**
@@ -101,23 +148,30 @@ final class IpstackClient
     /** @param array<string,mixed> $data */
     private function throwIfApiError(array $data): void
     {
-        if (!isset($data['error']) || !is_array($data['error'])) return;
+        $failed = ($data['success'] ?? null) === false;
+        $error = $data['error'] ?? null;
 
-        $code = $data['error']['code'] ?? null;
-        $info = (string)($data['error']['info'] ?? 'Unknown API error');
+        if (!is_array($error)) {
+            if ($failed) {
+                throw new ApiErrorException(null, 'Unknown API error');
+            }
 
-        // Map known ipstack error codes to domain exceptions
-        switch ((int)$code) {
-            case 104:
-                throw new RateLimitException($code, $info);
-            case 301:
-                throw new InvalidFieldsException($code, $info);
-            case 302:
-                throw new TooManyIpsException($code, $info);
-            case 303:
-                throw new BatchNotSupportedException($code, $info);
-            default:
-                throw new ApiErrorException($code, $info);
+            return;
         }
+
+        $code = is_int($error['code'] ?? null) || is_string($error['code'] ?? null) ? $error['code'] : null;
+        $info = is_scalar($error['info'] ?? null) ? (string) $error['info'] : 'Unknown API error';
+        $type = is_string($error['type'] ?? null) ? $error['type'] : null;
+
+        throw match (true) {
+            in_array((int) $code, [101, 102], true) => new AuthenticationException($code, $info, $type),
+            (int) $code === 104, $type === 'rate_limit_reached' => new RateLimitException($code, $info, $type),
+            (int) $code === 105 => new PlanRestrictedException($code, $info, $type),
+            (int) $code === 106 => new InvalidIpException($info, $code, $type),
+            (int) $code === 301 => new InvalidFieldsException($code, $info, $type),
+            (int) $code === 302 => new TooManyIpsException($code, $info, $type),
+            (int) $code === 303 => new BatchNotSupportedException($code, $info, $type),
+            default => new ApiErrorException($code, $info, $type),
+        };
     }
 }

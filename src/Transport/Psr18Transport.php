@@ -20,30 +20,42 @@ final class Psr18Transport implements TransportInterface
      * @param array<string,string|int> $query
      * @return array<mixed>
      */
-    public function get(string $url, array $query): array
+    public function get(string $url, #[\SensitiveParameter] array $query): array
     {
-        $full = $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($query);
+        $full = $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
         $req = $this->requests->createRequest('GET', $full);
 
         try {
             $res = $this->http->sendRequest($req);
         } catch (\Throwable $e) {
-            throw new TransportException('HTTP request failed: ' . $e->getMessage(), 0, $e);
+            // The original exception is not chained: HTTP clients put the full
+            // URL, including the access key, in their messages.
+            throw new TransportException(
+                'HTTP request failed: ' . self::redact($e->getMessage())
+            );
         }
 
         $code = $res->getStatusCode();
+        $data = json_decode((string) $res->getBody(), true);
 
         if ($code < 200 || $code >= 300) {
-            throw new TransportException("Unexpected HTTP status: {$code}");
-        }
+            // ipstack sends its error details in a JSON body, even on 4xx/5xx.
+            if (is_array($data) && isset($data['error']) && is_array($data['error'])) {
+                return $data;
+            }
 
-        $body = (string)$res->getBody();
-        $data = json_decode($body, true);
+            throw new TransportException("Unexpected HTTP status: {$code}", $code);
+        }
 
         if (!is_array($data)) {
             throw new InvalidResponseException('Invalid JSON response');
         }
 
         return $data;
+    }
+
+    private static function redact(string $message): string
+    {
+        return preg_replace('/(access_key=)[^&\s"\'<>]+/i', '$1***', $message) ?? '';
     }
 }
