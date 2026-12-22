@@ -46,10 +46,6 @@
 - PHPStan runs at level `max`. PHPUnit fails on warnings, risky tests and deprecations.
 - Removed the duplicate `phpunit.xml.dist`. CI now runs a Rector check and a coverage job.
 
-### Not verified against the live API
-
-These follow the ipstack docs and OpenAPI spec and are covered by unit tests, but need a paid plan key to check live: successful bulk responses, and the `security`, `time_zone`, `currency` and `connection` payloads.
-
 ## v2.1.0 - 2026-02-20
 
 - Added test coverage for `IpstackClient` requester and bulk edge cases, `IpstackFactory` failure and success paths, and `Psr18Transport` request building, HTTP errors, invalid JSON and exception wrapping.
